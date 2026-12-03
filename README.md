@@ -1,10 +1,18 @@
 # code-blessing
 
-Bless code before it ships, and celebrate when the task is done: five steps — case file, cleansing, verse, talisman, dedication — one skill, English instructions, MIT. Works the same on human-written, AI-generated and mixed code, and runs in Claude Code, Cursor, Codex, Kimi Code, Manus or anything else that reads `SKILL.md`.
+[![check](https://github.com/jokersosmart/code-blessing/actions/workflows/check.yml/badge.svg)](https://github.com/jokersosmart/code-blessing/actions/workflows/check.yml)
+[![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![python 3.9+](https://img.shields.io/badge/python-3.9%2B-informational.svg)](#requirements)
+
+Bless code before it ships, and celebrate when the task is done.
+
+Five steps — case file, cleansing, verse, talisman, dedication — in one skill. Human-written, AI-generated and mixed code all get the same treatment, in Claude Code, Cursor, Codex, Kimi Code, Manus or anything else that reads `SKILL.md`.
 
 ![The blessing workflow](images/workflow.png)
 
-It does two things that normally do not sit together: it recites a prayer, and it runs a real scan. The card you get back is not "good luck" — it is a fortune slip that also names the four swallowed exceptions and the two keys nobody can account for.
+It does two things that normally do not sit together: it recites a prayer, and it runs a real scan.
+
+What comes back is a fortune slip that also lists the swallowed exceptions and the keys nobody can account for, each with one action. A real one: [`examples/blessing-card.md`](examples/blessing-card.md).
 
 ## When a task is done
 
@@ -22,6 +30,8 @@ python3 skills/bless/scripts/celebrate.py . --message "任務完成"
 | `--fast` | Skip the line-by-line reveal |
 | `--plain` | No colour (also honours `NO_COLOR`) |
 | `--no-wait` | Print once and exit, never block |
+| `--art FILE` | Use a different talisman |
+| `--version` | Print the version |
 
 The talisman is 125 × 48 characters. Give the window about 130 × 62 and the whole thing fits at full size; if the window is shorter, `celebrate.py` prints it in the scrollback instead of squashing 48 rows into half, and says so in one line. If it is narrower than 125 columns the art is scaled down by area averaging, not by dropping every other character, so the picture still reads. If stdin is not a terminal it prints once and exits, and it never celebrates a failed build or blocks a pipeline.
 
@@ -38,6 +48,12 @@ The talisman is 125 × 48 characters. Give the window about 130 × 62 and the wh
 The verse is a hash of the content, so the same code always draws the same slip and a one-character change visibly changes the fortune. Random verses would make the whole thing theatre.
 
 ## Install
+
+### Requirements
+
+Python 3.9 or newer, nothing else — both scripts use the standard library only.
+
+### macOS and Linux
 
 One script, every tool it can find:
 
@@ -59,6 +75,19 @@ Or pick one target: `./install.sh --claude`, `--cursor`, `--codex`, `--kimi`, `-
 | Manus | `~/.manus/user-skills/` | `./install.sh --manus` |
 | Anything else with Agent Skills | any skills directory | copy `skills/bless` there |
 
+### Windows
+
+`install.sh` is a bash script, so PowerShell users copy the folder instead. Python is usually reached through the launcher as `py -3`:
+
+```powershell
+git clone https://github.com/jokersosmart/code-blessing.git
+cd code-blessing
+copy-item -recurse skills\bless "$HOME\.claude\skills\bless"   # or .cursor\skills, .codex\skills, .agents\skills
+py -3 skills\bless\scripts\celebrate.py . --message "任務完成"
+```
+
+Windows Terminal or PowerShell 7 draws the screen correctly; older consoles fall back to plain text on their own.
+
 The skill folder is self-contained — `SKILL.md`, `scripts/`, `references/`, `templates/`, `assets/` — so a plain `cp -r skills/bless <anywhere>` is a valid install too. Restart the agent or start a new session to pick it up.
 
 No agent? The scanner runs on its own, standard library only:
@@ -70,6 +99,8 @@ python3 skills/bless/scripts/bless.py . --json
 ```
 
 ## Start here
+
+In Claude Code with the plugin installed, `/bless` is the shortcut. Everywhere else, say it in a sentence:
 
 ```text
 /bless the code in src/ before I deploy
@@ -132,7 +163,7 @@ More in [`docs/design-notes.md`](docs/design-notes.md), including what each choi
 | `docs/design-notes.md` | What each choice buys and costs |
 | `examples/demo_project/` | Deliberately imperfect code to bless |
 | `examples/blessing-card.md` | Real output for that project |
-| `evals/` | Ten cases and a rubric |
+| `evals/` | Twelve cases and a rubric |
 | `scripts/check.py` | Validates the skill, manifest, talisman and evals |
 | `CHANGELOG.md` | What changed and when |
 
@@ -161,7 +192,7 @@ Weights, caps and known false positives are in [`checks.md`](skills/bless/refere
 
 ## Evals
 
-Ten cases in [`evals/cases.jsonl`](evals/cases.jsonl), scored with [`evals/rubric.md`](evals/rubric.md). They test the rules that are easy to break: false comfort, random verses, unasked edits, leaked secrets, a perfect score for an empty folder, a celebration on a failed build.
+Twelve cases in [`evals/cases.jsonl`](evals/cases.jsonl), scored with [`evals/rubric.md`](evals/rubric.md). They test the rules that are easy to break: false comfort, random verses, unasked edits, leaked secrets, a perfect score for an empty folder, a celebration on a failed build.
 
 ## Make it yours
 
