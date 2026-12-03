@@ -46,20 +46,29 @@ PALETTE = [
 ]
 
 
-def enable_windows_ansi() -> None:
-    """讓舊版 Windows 主控台也吃得下 ANSI 序列。"""
+def enable_windows_ansi() -> bool:
+    """開啟 Windows 主控台的 ANSI 處理；開不起來就回 False，改用素面輸出。"""
     if os.name != "nt":
-        return
+        return True
     try:
         import ctypes
+        from ctypes import wintypes
 
-        kernel32 = ctypes.windll.kernel32
-        handle = kernel32.GetStdHandle(-11)
-        mode = ctypes.c_uint32()
-        if kernel32.GetConsoleMode(handle, ctypes.byref(mode)):
-            kernel32.SetConsoleMode(handle, mode.value | 0x0004)
+        kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+        kernel32.GetStdHandle.argtypes = [wintypes.DWORD]
+        kernel32.GetStdHandle.restype = wintypes.HANDLE
+        kernel32.GetConsoleMode.argtypes = [wintypes.HANDLE, ctypes.POINTER(wintypes.DWORD)]
+        kernel32.GetConsoleMode.restype = wintypes.BOOL
+        kernel32.SetConsoleMode.argtypes = [wintypes.HANDLE, wintypes.DWORD]
+        kernel32.SetConsoleMode.restype = wintypes.BOOL
+
+        handle = kernel32.GetStdHandle(-11)  # STD_OUTPUT_HANDLE
+        mode = wintypes.DWORD()
+        if not kernel32.GetConsoleMode(handle, ctypes.byref(mode)):
+            return False
+        return bool(kernel32.SetConsoleMode(handle, mode.value | 0x0004))  # ENABLE_VIRTUAL_TERMINAL_PROCESSING
     except Exception:
-        pass
+        return False
 
 
 def fit(lines, width, height):
@@ -178,14 +187,16 @@ def main(argv=None) -> int:
         return 2
 
     cols, rows = shutil.get_terminal_size((100, 40))
-    interactive = sys.stdin.isatty() and sys.stdout.isatty() and not args.no_wait
-    color = not args.plain and os.environ.get("NO_COLOR") is None
+    vt = enable_windows_ansi()  # 非 Windows 一律為 True
+    color = not args.plain and os.environ.get("NO_COLOR") is None and vt
+    can_wait = sys.stdin.isatty() and not args.no_wait
+    use_screen = can_wait and sys.stdout.isatty() and vt
     frame = build_frame(stats, merit, grade, poem, art, cols, rows, args.message, color)
 
-    enable_windows_ansi()
-
-    if not interactive:
+    if not use_screen:
         print("\n".join(frame))
+        if can_wait:
+            wait_for_key()
         return 0
 
     sys.stdout.write("\x1b[?1049h\x1b[?25l")
