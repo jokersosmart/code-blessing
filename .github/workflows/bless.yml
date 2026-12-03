@@ -1,0 +1,39 @@
+name: 為這個 PR 祈福
+
+on:
+  pull_request:
+    types: [opened, reopened]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  bless:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: 找出這次改動的檔案
+        id: changed
+        run: |
+          BASE="${{ github.event.pull_request.base.sha }}"
+          HEAD="${{ github.event.pull_request.head.sha }}"
+          git diff --name-only --diff-filter=ACMR "$BASE" "$HEAD" > /tmp/changed.txt
+          COUNT=$(grep -c . /tmp/changed.txt || true)
+          echo "count=${COUNT}" >> "$GITHUB_OUTPUT"
+
+      - name: 淨化與抽籤
+        if: steps.changed.outputs.count != '0'
+        run: |
+          mapfile -t FILES < /tmp/changed.txt
+          python3 scripts/bless.py "${FILES[@]}" --short --out card.md
+
+      - name: 貼上祝福卡
+        if: steps.changed.outputs.count != '0'
+        uses: peter-evans/create-or-update-comment@v4
+        with:
+          issue-number: ${{ github.event.pull_request.number }}
+          body-path: card.md
