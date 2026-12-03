@@ -1,0 +1,14 @@
+{
+  "name": "code-blessing",
+  "version": "0.2.0",
+  "description": "Bless code before it ships: a five-step ritual with a read-only scan, a reproducible verse and an ASCII talisman.",
+  "author": {
+    "name": "Joker",
+    "url": "https://github.com/jokersosmart"
+  },
+  "homepage": "https://github.com/jokersosmart/code-blessing",
+  "repository": "https://github.com/jokersosmart/code-blessing",
+  "license": "MIT",
+  "keywords": ["skills", "blessing", "ritual", "code-review", "ascii-art", "agent-skills"],
+  "skills": ["./skills/bless"]
+}

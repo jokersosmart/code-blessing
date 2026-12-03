@@ -28,7 +28,7 @@ import sys
 from collections import Counter, OrderedDict
 from pathlib import Path
 
-VERSION = "1.0.0"
+VERSION = "0.2.0"
 SCRIPT_DIR = Path(__file__).resolve().parent
 SKILL_DIR = SCRIPT_DIR.parent
 DEFAULT_ART = SKILL_DIR / "assets" / "blessing.txt"

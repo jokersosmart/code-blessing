@@ -1,0 +1,17 @@
+# Changelog
+
+## 0.2.0
+
+- Restructured as a Claude Code plugin: `.claude-plugin/plugin.json` and `marketplace.json`.
+- Skill moved to `skills/bless/`, with its own scripts, references, templates and assets.
+- `SKILL.md` rewritten in English, six rules, same five-step ritual.
+- Added `evals/` — ten cases and a rubric.
+- Added `docs/design-notes.md` and `docs/patterns.md`.
+- Added `scripts/check.py`, which validates the skill, the manifest, the talisman (48 × 125) and the evals, and smoke-tests `bless.py`.
+- Added a workflow diagram.
+- Fixed: an empty folder no longer earns a 100/100 blessing; the script exits 2 and says the ritual did not happen.
+- Fixed: English cards no longer mix in Chinese language stats.
+
+## 0.1.0
+
+- First release: five-step ritual, `bless.py` scan, twelve verses, ASCII talisman, blessing card, PR comment workflow.

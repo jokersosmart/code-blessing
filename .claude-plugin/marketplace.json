@@ -1,0 +1,14 @@
+{
+  "name": "code-blessing",
+  "owner": {
+    "name": "Joker",
+    "url": "https://github.com/jokersosmart"
+  },
+  "plugins": [
+    {
+      "name": "code-blessing",
+      "source": "./",
+      "description": "Bless code before it ships: ritual, scan, verse, talisman."
+    }
+  ]
+}
