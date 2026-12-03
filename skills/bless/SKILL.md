@@ -1,6 +1,6 @@
 ---
 name: bless
-description: Bless code before it ships with a five-step ritual (case file, cleansing, verse, talisman, dedication) that recites a prayer and runs a read-only scan for hard-coded secrets, swallowed exceptions, TODOs, placeholders and leftover debug output. Works on human-written, AI-generated and mixed code. Use when the user says "bless this code", "祈福", "保庇", "祝福這段程式", "pray before deploy", or wants peace of mind before shipping.
+description: Bless code before it ships, and celebrate when a task is done. A five-step ritual (case file, cleansing, verse, talisman, dedication) that recites a prayer and runs a read-only scan for hard-coded secrets, swallowed exceptions, TODOs, placeholders and leftover debug output, then shows the talisman full-screen when the work is finished. Works on human-written, AI-generated and mixed code. Use when the user says "bless this code", "祈福", "保庇", "祝福這段程式", "pray before deploy", "任務完成", or wants peace of mind before shipping.
 license: MIT
 ---
 
@@ -62,6 +62,26 @@ Turn the prayer into something trackable:
 - Offer to open issues, or paste the `--short` card into the PR.
 - Remind the user to rerun tests and lint before shipping. The card does not replace them.
 
+## When the task is done
+
+When the work is finished and verified — tests pass, the change is in, the question is answered — show the talisman before signing off:
+
+```bash
+python3 scripts/celebrate.py <paths> --message "任務完成"
+```
+
+It takes over the terminal, prints the talisman line by line, waits for any key, then restores the screen so the user's shell comes back exactly as it was. Useful flags: `--fast` (no line-by-line reveal), `--plain` (no colour), `--no-wait` (print once and exit).
+
+Run it only when all three hold:
+
+1. **The task is actually done.** Not "probably", not "almost". A blessing after a failed build is a lie.
+2. **The host has a terminal.** In a chat-only host, or when stdin is not a terminal, the script prints once and exits without waiting — say so rather than pretending a screen appeared.
+3. **The user can see it.** Skip it in CI, in background runs, and when the user asked for a quiet run.
+
+If the terminal is too small for the 125 × 48 talisman, the script samples it down so the shape survives. Do not "fix" that by widening the user's terminal.
+
+In a chat-only host, the equivalent is to end the final message with the talisman in a `text` block, one line saying the task is done, and the verse.
+
 ## Rules
 
 1. **Prayer and verification are separate tracks.** Never let the ritual stand in for a test.
@@ -70,6 +90,7 @@ Turn the prayer into something trackable:
 4. **Never print secret values.** File and line only, even when the scan found them.
 5. **No false comfort.** No "guaranteed safe", no "all good now". Only what was checked and what was not.
 6. **Merit is a dial, not a grade.** If the user asks about the score, say it is a ritual counter with no bearing on code quality.
+7. **Celebrate only what is finished.** A celebration on a broken build teaches the user to distrust both the ritual and your reports.
 
 ## Output
 
@@ -80,6 +101,7 @@ Tone: like the person reading fortunes at a temple. Clear, a little funny, never
 ## Files
 
 - `scripts/bless.py` — scan, score, draw the verse, render the card. Python 3.9+, standard library only.
+- `scripts/celebrate.py` — the full-screen talisman, press any key to dismiss.
 - `references/prayers.md` — seven passages, Chinese and English.
 - `references/checks.md` — every rule, its penalty, its known false positives, and how to add one.
 - `templates/blessing-card.md` — card skeleton.

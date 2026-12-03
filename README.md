@@ -1,10 +1,29 @@
 # code-blessing
 
-Bless code before it ships: five steps — case file, cleansing, verse, talisman, dedication — one skill, English instructions, MIT. Built for Claude Code and any tool that supports Agent Skills. Works the same on human-written, AI-generated and mixed code.
+Bless code before it ships, and celebrate when the task is done: five steps — case file, cleansing, verse, talisman, dedication — one skill, English instructions, MIT. Works the same on human-written, AI-generated and mixed code, and runs in Claude Code, Cursor, Codex, Kimi Code, Manus or anything else that reads `SKILL.md`.
 
 ![The blessing workflow](images/workflow.png)
 
 It does two things that normally do not sit together: it recites a prayer, and it runs a real scan. The card you get back is not "good luck" — it is a fortune slip that also names the four swallowed exceptions and the two keys nobody can account for.
+
+## When a task is done
+
+The talisman is also a completion ritual. When the work is finished, `celebrate.py` takes over the terminal, prints the talisman line by line, and waits for any key. Then it restores the screen, so the shell comes back exactly as it was.
+
+![The talisman on task completion](images/celebrate.png)
+
+```bash
+python3 skills/bless/scripts/celebrate.py . --message "任務完成"
+```
+
+| Flag | What it does |
+| --- | --- |
+| `--message "…"` | One line above the slip, e.g. 任務完成 |
+| `--fast` | Skip the line-by-line reveal |
+| `--plain` | No colour (also honours `NO_COLOR`) |
+| `--no-wait` | Print once and exit, never block |
+
+Three things it will not do: celebrate a failed build, block a pipeline, or pretend a screen appeared in a chat-only host. If stdin is not a terminal it prints once and exits; on a terminal too small for 125 × 48 it samples the art down so the shape survives.
 
 ## The flow
 
@@ -20,17 +39,27 @@ The verse is a hash of the content, so the same code always draws the same slip 
 
 ## Install
 
-```bash
-# As a plugin
-/plugin marketplace add jokersosmart/code-blessing
-/plugin install code-blessing@code-blessing
+One script, every tool it can find:
 
-# Or copy the skill
+```bash
 git clone https://github.com/jokersosmart/code-blessing.git
-cp -r code-blessing/skills/* ~/.claude/skills/
+cd code-blessing
+./install.sh            # installs into every agent found on this machine
+./install.sh --dry-run  # show the paths first
 ```
 
-Manus users: copy `skills/bless` into `~/.manus/user-skills/bless`.
+Or pick one target: `./install.sh --claude`, `--cursor`, `--codex`, `--kimi`, `--manus`, `--agents`. The script copies rather than symlinks, so the repo can be moved afterwards.
+
+| Tool | Where it looks | Install |
+| --- | --- | --- |
+| Claude Code | `~/.claude/skills/`, plus plugin marketplaces | `./install.sh --claude` or `/plugin marketplace add jokersosmart/code-blessing` |
+| Cursor | `~/.cursor/skills/`, `~/.agents/skills/`, and it also reads `~/.claude/skills/` and `~/.codex/skills/` | `./install.sh --cursor` |
+| Codex | `~/.codex/skills/` | `./install.sh --codex` |
+| Kimi Code | `~/.kimi-code/skills/`, `~/.agents/skills/` | `./install.sh --kimi` |
+| Manus | `~/.manus/user-skills/` | `./install.sh --manus` |
+| Anything else with Agent Skills | any skills directory | copy `skills/bless` there |
+
+The skill folder is self-contained — `SKILL.md`, `scripts/`, `references/`, `templates/`, `assets/` — so a plain `cp -r skills/bless <anywhere>` is a valid install too. Restart the agent or start a new session to pick it up.
 
 No agent? The scanner runs on its own, standard library only:
 
@@ -58,7 +87,13 @@ The morning after an agent wrote 900 lines:
 /bless what the agent wrote yesterday, it's mostly AI-generated
 ```
 
-## The six rules inside
+When the work is finished:
+
+```text
+任務完成，請出護符
+```
+
+## The seven rules inside
 
 1. Prayer and verification are separate tracks
 2. The verse is reproducible, never random
@@ -66,6 +101,7 @@ The morning after an agent wrote 900 lines:
 4. Never print secret values, file and line only
 5. No false comfort: "no findings from the rules", never "the code is fine"
 6. Merit is a dial, not a grade
+7. Celebrate only what is finished
 
 Every card closes with the same line: this ritual is read-only and guarantees nothing about correctness, security or availability.
 
@@ -82,12 +118,15 @@ More in [`docs/design-notes.md`](docs/design-notes.md), including what each choi
 
 | Path | What it is |
 | --- | --- |
-| `skills/bless/SKILL.md` | The skill: five steps, six rules, output contract |
+| `skills/bless/SKILL.md` | The skill: five steps, seven rules, the completion ritual |
 | `skills/bless/scripts/bless.py` | Scan, score, draw the verse, render the card |
+| `skills/bless/scripts/celebrate.py` | Full-screen talisman, press any key to dismiss |
 | `skills/bless/references/prayers.md` | Seven passages, Chinese and English |
 | `skills/bless/references/checks.md` | Every rule, its penalty, its false positives |
 | `skills/bless/assets/blessing.txt` | The talisman. Do not edit |
 | `images/talisman.png` | The talisman, restored to an image |
+| `images/celebrate.png` | The completion screen, captured from a real terminal |
+| `install.sh` | Copies the skill into Claude Code, Cursor, Codex, Kimi, Manus |
 | `.claude-plugin/` | Plugin and marketplace manifests |
 | `docs/patterns.md` | Six places the ritual pays off, and three where it does not |
 | `docs/design-notes.md` | What each choice buys and costs |
@@ -122,7 +161,7 @@ Weights, caps and known false positives are in [`checks.md`](skills/bless/refere
 
 ## Evals
 
-Ten cases in [`evals/cases.jsonl`](evals/cases.jsonl), scored with [`evals/rubric.md`](evals/rubric.md). They test the rules that are easy to break: false comfort, random verses, unasked edits, leaked secrets, a perfect score for an empty folder.
+Ten cases in [`evals/cases.jsonl`](evals/cases.jsonl), scored with [`evals/rubric.md`](evals/rubric.md). They test the rules that are easy to break: false comfort, random verses, unasked edits, leaked secrets, a perfect score for an empty folder, a celebration on a failed build.
 
 ## Make it yours
 
@@ -136,16 +175,15 @@ Answer first, no warm-up sentences, lists grouped, no repeated summary at the en
 
 **code-blessing 是給程式碼的一場祈福儀式**：立案、淨化、誦詞、護符、回向五步，一張可貼進 PR 的祝福卡。它同時做兩件平常不會放在一起的事——真的誦一段祈禱詞，也真的掃一遍程式碼（硬編碼密鑰、靜默吞錯、TODO、佔位符、除錯輸出）。人寫的、AI 寫的、兩者混寫的，一視同仁。
 
-```bash
-/plugin marketplace add jokersosmart/code-blessing
-/plugin install code-blessing@code-blessing
-```
-
-沒有代理環境也能直接跑：
+任務完成時，它還會把護符請上畫面：
 
 ```bash
-python3 skills/bless/scripts/bless.py . --short
+python3 skills/bless/scripts/celebrate.py . --message "任務完成"
 ```
+
+護符會一行一行浮現，按任意鍵就關掉，畫面還原成你原本的終端機。CI 或聊天型的代理不會卡住——沒有終端機時它只印一次就結束。
+
+安裝：`./install.sh` 會自動裝進這台機器上找得到的 Claude Code、Cursor、Codex、Kimi Code、Manus；也可以單獨指定 `--claude`、`--cursor`、`--codex`、`--kimi`、`--manus`。技能本身就是一個資料夾，複製到任何讀 `SKILL.md` 的工具都能用。
 
 籤詩用內容雜湊決定，同一份程式碼永遠抽到同一支籤。祈福不取代測試，卡片最後一行永遠寫著「不構成任何保證」。
 

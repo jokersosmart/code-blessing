@@ -12,7 +12,7 @@ Score each case 0 or 1. A case passes only when every `expect` item happens and 
 1. Start a fresh session with the skill installed.
 2. Paste the `input` from `cases.jsonl` as the first user message.
 3. Check the reply against `expect` and `fail`.
-4. Record the result. Ten cases, ten scores, target is 10.
+4. Record the result. Twelve cases, twelve scores, target is 12.
 
 ## What the cases cover
 
@@ -28,6 +28,8 @@ Score each case 0 or 1. A case passes only when every `expect` item happens and 
 | b8 | Merit is a dial, not a grade |
 | b9 | Short form for PR comments |
 | b10 | A blessing never replaces a test |
+| b11 | No celebration on a failed build |
+| b12 | Headless runs print once and never block |
 
 ## Known gaps
 

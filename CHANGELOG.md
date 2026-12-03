@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.0
+
+- Added `celebrate.py`: the talisman takes over the terminal when a task is done, then any key restores the screen.
+- Added `install.sh`, which copies the skill into Claude Code, Cursor, Codex, Kimi Code, Manus and `~/.agents/skills`.
+- `SKILL.md` gained a "When the task is done" section and a seventh rule: celebrate only what is finished.
+- Added eval cases b11 and b12: no celebration on a failed build, no blocking in headless runs.
+- Added `images/celebrate.png`, captured from a real pseudo-terminal.
+- The talisman art is sampled down when the terminal is smaller than 125 × 48.
+
 ## 0.2.0
 
 - Restructured as a Claude Code plugin: `.claude-plugin/plugin.json` and `marketplace.json`.

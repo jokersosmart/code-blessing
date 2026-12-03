@@ -91,7 +91,7 @@ else:
         if case.get("id") in ids:
             errors.append(f"cases.jsonl line {i}: duplicate id {case.get('id')}")
         ids.add(case.get("id"))
-    if len(ids) < 8:
+    if len(ids) < 10:
         errors.append(f"only {len(ids)} eval cases, expected at least 8")
 
 # ---------------------------------------------------------------- script
@@ -101,6 +101,12 @@ try:
     compile(script.read_text(encoding="utf-8"), str(script), "exec")
 except SyntaxError as exc:
     errors.append(f"bless.py does not compile: {exc}")
+
+celebrate = SKILLS_DIR / "bless" / "scripts" / "celebrate.py"
+try:
+    compile(celebrate.read_text(encoding="utf-8"), str(celebrate), "exec")
+except SyntaxError as exc:
+    errors.append(f"celebrate.py does not compile: {exc}")
 
 demo = ROOT / "examples" / "demo_project"
 if demo.exists():
@@ -123,6 +129,15 @@ if demo.exists():
         notes.append(f"demo scan: merit {parsed['merit']}, grade {parsed['grade']}")
     except (json.JSONDecodeError, KeyError) as exc:
         errors.append(f"bless.py --json is not valid JSON: {exc}")
+
+    show = subprocess.run(
+        [sys.executable, str(celebrate), str(demo), "--no-wait", "--plain"],
+        capture_output=True, text=True,
+    )
+    if show.returncode != 0:
+        errors.append(f"celebrate.py failed on the demo project: {show.stderr.strip()}")
+    elif "press any key" not in show.stdout:
+        errors.append("celebrate.py output is missing the dismiss hint")
 
 # ---------------------------------------------------------------- files
 

@@ -42,6 +42,18 @@ The instructions are English so the skill can be forked and read by anyone, the 
 
 **Cost:** two languages to keep in sync. The `check.py` script only verifies structure, not translation quality.
 
+## The talisman takes the screen
+
+`celebrate.py` switches to the alternate screen buffer, so the splash never scrolls into the user's history and the shell comes back untouched. Raw mode reads one byte and restores the terminal settings in a `finally`, because a crash in raw mode leaves a terminal that no longer echoes.
+
+**Cost:** alternate-screen tricks fail on dumb terminals and in some remote shells. The script falls back to a plain print when stdin is not a tty, which also keeps CI from hanging.
+
+## Celebrate, but only after the build passes
+
+A ritual that fires on failure teaches the user that both the ritual and the report are noise. The skill's seventh rule makes the condition explicit, and eval case b11 tests it.
+
+**Cost:** the agent has to judge "done", and agents like to declare victory early. The rule says the task must be verified, not merely attempted.
+
 ## What was deliberately left out
 
 - **Auto-fix.** A ritual that edits code is a refactor wearing a costume.
