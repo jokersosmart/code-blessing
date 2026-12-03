@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.1
+
+- The talisman is no longer squashed to fit a short window: scaling follows the terminal width only, so all 48 rows survive.
+- When the frame is taller than the window, it prints into the scrollback and says how big the window needs to be, instead of shrinking the art.
+- Narrow terminals now get an area-averaged downscale instead of dropping every other character, which used to turn the picture into noise.
+- `images/celebrate.png` recaptured in a 130 × 62 terminal; `images/talisman.png` redrawn at full size.
+
 ## 0.3.0
 
 - Added `celebrate.py`: the talisman takes over the terminal when a task is done, then any key restores the screen.

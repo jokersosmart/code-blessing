@@ -23,7 +23,7 @@ python3 skills/bless/scripts/celebrate.py . --message "任務完成"
 | `--plain` | No colour (also honours `NO_COLOR`) |
 | `--no-wait` | Print once and exit, never block |
 
-Three things it will not do: celebrate a failed build, block a pipeline, or pretend a screen appeared in a chat-only host. If stdin is not a terminal it prints once and exits; on a terminal too small for 125 × 48 it samples the art down so the shape survives.
+The talisman is 125 × 48 characters. Give the window about 130 × 62 and the whole thing fits at full size; if the window is shorter, `celebrate.py` prints it in the scrollback instead of squashing 48 rows into half, and says so in one line. If it is narrower than 125 columns the art is scaled down by area averaging, not by dropping every other character, so the picture still reads. If stdin is not a terminal it prints once and exits, and it never celebrates a failed build or blocks a pipeline.
 
 ## The flow
 
@@ -124,8 +124,8 @@ More in [`docs/design-notes.md`](docs/design-notes.md), including what each choi
 | `skills/bless/references/prayers.md` | Seven passages, Chinese and English |
 | `skills/bless/references/checks.md` | Every rule, its penalty, its false positives |
 | `skills/bless/assets/blessing.txt` | The talisman. Do not edit |
-| `images/talisman.png` | The talisman, restored to an image |
-| `images/celebrate.png` | The completion screen, captured from a real terminal |
+| `images/talisman.png` | The talisman at full size, 125 × 48 characters |
+| `images/celebrate.png` | The completion screen in a 130 × 62 terminal, all 48 rows |
 | `install.sh` | Copies the skill into Claude Code, Cursor, Codex, Kimi, Manus |
 | `.claude-plugin/` | Plugin and marketplace manifests |
 | `docs/patterns.md` | Six places the ritual pays off, and three where it does not |

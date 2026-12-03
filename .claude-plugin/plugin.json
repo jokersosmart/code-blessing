@@ -1,6 +1,6 @@
 {
   "name": "code-blessing",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Bless code before it ships: a five-step ritual with a read-only scan, a reproducible verse and an ASCII talisman.",
   "author": {
     "name": "Joker",

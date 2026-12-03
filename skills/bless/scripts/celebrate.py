@@ -28,7 +28,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import bless as B  # noqa: E402
 
-VERSION = "0.3.0"
+VERSION = "0.3.1"
 
 RAMP = " .:-=+*#%@"
 # 由暗到亮的紫，讓護符有遠近感
@@ -71,18 +71,48 @@ def enable_windows_ansi() -> bool:
         return False
 
 
-def fit(lines, width, height):
-    """終端機太小時按比例抽樣，保住整體輪廓。"""
+def fit(lines, width):
+    """把護符縮到終端機的寬度，行數盡量保持原樣。
+
+    只依寬度縮放，因為換行才是真正會把圖打爛的原因；高度不夠時，
+    寧可讓終端機往上捲，也不要為了塞進畫面把 48 行壓成一半。
+
+    也不能用「每隔 n 個字取一個」的抽樣：護符是照片轉成的密度圖，
+    抽樣會把輪廓打散成一堆雜點。改成把每個輸出格對應到來源的一塊區域，
+    取平均密度後再換回對應的字元，縮小後仍然看得出原本的圖。
+    """
     if not lines:
         return lines
-    step = max(
-        1,
-        math.ceil(len(lines[0]) / max(width, 1)),
-        math.ceil(len(lines) / max(height, 1)),
-    )
-    if step == 1:
+    src_w = max(len(line) for line in lines)
+    src_h = len(lines)
+    if src_w <= width:
         return lines
-    return [line[::step] for line in lines[::step]]
+
+    out_w = max(1, width)
+    out_h = max(1, round(src_h * out_w / src_w))
+
+    grid = [
+        [RAMP.index(ch) if ch in RAMP else 0 for ch in line.ljust(src_w)]
+        for line in lines
+    ]
+    out = []
+    for oy in range(out_h):
+        y0 = oy * src_h // out_h
+        y1 = max(y0 + 1, (oy + 1) * src_h // out_h)
+        row = []
+        for ox in range(out_w):
+            x0 = ox * src_w // out_w
+            x1 = max(x0 + 1, (ox + 1) * src_w // out_w)
+            total = 0
+            count = 0
+            for yy in range(y0, y1):
+                src = grid[yy]
+                for xx in range(x0, x1):
+                    total += src[xx]
+                    count += 1
+            row.append(RAMP[round(total / count)])
+        out.append("".join(row).rstrip())
+    return out
 
 
 def paint(line: str, color: bool) -> str:
@@ -110,9 +140,9 @@ def centre(text: str, width: int) -> str:
     return " " * pad + text
 
 
-def build_frame(stats, merit, grade, poem, art, cols, rows, message, color):
+def build_frame(stats, merit, grade, poem, art, cols, message, color):
     art_lines = [line for line in art.splitlines() if line.strip()]
-    art_lines = fit(art_lines, cols - 2, max(rows - 12, 8))
+    art_lines = fit(art_lines, max(cols - 2, 20))
     width = max(disp_width(line) for line in art_lines)
     frame = []
 
@@ -186,14 +216,23 @@ def main(argv=None) -> int:
         print(f"找不到護符檔案：{args.art}", file=sys.stderr)
         return 2
 
-    cols, rows = shutil.get_terminal_size((100, 40))
+    cols, rows = shutil.get_terminal_size((125, 48))
     vt = enable_windows_ansi()  # 非 Windows 一律為 True
     color = not args.plain and os.environ.get("NO_COLOR") is None and vt
     can_wait = sys.stdin.isatty() and not args.no_wait
-    use_screen = can_wait and sys.stdout.isatty() and vt
-    frame = build_frame(stats, merit, grade, poem, art, cols, rows, args.message, color)
+    frame = build_frame(stats, merit, grade, poem, art, cols, args.message, color)
+    # 護符有 48 行，一般終端機塞不下。塞不下時改用可捲動的一般畫面，
+    # 讓整張護符都留在捲動紀錄裡，而不是硬把它壓成一半。
+    use_screen = can_wait and sys.stdout.isatty() and vt and len(frame) <= rows
 
     if not use_screen:
+        if can_wait and vt and sys.stdout.isatty():
+            need_w = max(disp_width(line) for line in frame) + 2
+            print(
+                f"（視窗 {cols}×{rows} 放不下 {need_w}×{len(frame)} 的護符，"
+                "已改用可捲動模式；往上捲看全貌，或把視窗拉高）",
+                file=sys.stderr,
+            )
         print("\n".join(frame))
         if can_wait:
             wait_for_key()

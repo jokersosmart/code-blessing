@@ -78,7 +78,7 @@ Run it only when all three hold:
 2. **The host has a terminal.** In a chat-only host, or when stdin is not a terminal, the script prints once and exits without waiting — say so rather than pretending a screen appeared.
 3. **The user can see it.** Skip it in CI, in background runs, and when the user asked for a quiet run.
 
-If the terminal is too small for the 125 × 48 talisman, the script samples it down so the shape survives. Do not "fix" that by widening the user's terminal.
+The talisman is 125 × 48 characters and wants a window of about 130 × 62. Do not squash it to fit: if the window is too short, the script prints the whole thing into the scrollback and says how big the window should be; if it is too narrow, it scales by area averaging so the picture still reads. Never "fix" that by resizing the user's terminal, and never reflow the art to make it fit.
 
 In a chat-only host, the equivalent is to end the final message with the talisman in a `text` block, one line saying the task is done, and the verse.
 
