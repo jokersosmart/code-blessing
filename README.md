@@ -14,11 +14,23 @@ It does two things that normally do not sit together: it recites a prayer, and i
 
 What comes back is a fortune slip that also lists the swallowed exceptions and the keys nobody can account for, each with one action. A real one: [`examples/blessing-card.md`](examples/blessing-card.md).
 
+## The flow
+
+| Step | What it does | Leaves behind |
+| --- | --- | --- |
+| 1 | **Case file** — scope, source, occasion | What is being blessed, and why |
+| 2 | **Cleansing** — `bless.py`, read-only scan | Findings, each mapped to one action |
+| 3 | **Verse** — one of seven passages | A fortune slip, reproducible from the code |
+| 4 | **Talisman** — 125 × 48 ASCII art | The image people remember |
+| 5 | **Dedication** — prayer into work | Concrete next steps, issues, a PR comment |
+
+The verse is a hash of the content, so the same code always draws the same slip and a one-character change visibly changes the fortune. Random verses would make the whole thing theatre.
+
 ## When a task is done
 
 The talisman is also a completion ritual. When the work is finished, `celebrate.py` takes over the terminal, prints the talisman line by line, and waits for any key. Then it restores the screen, so the shell comes back exactly as it was.
 
-![The talisman on task completion](images/celebrate.png)
+<img src="images/celebrate.png" alt="The talisman on task completion" width="760">
 
 ```bash
 python3 skills/bless/scripts/celebrate.py . --message "任務完成"
@@ -34,18 +46,6 @@ python3 skills/bless/scripts/celebrate.py . --message "任務完成"
 | `--version` | Print the version |
 
 The talisman is 125 × 48 characters. Give the window about 130 × 62 and the whole thing fits at full size; if the window is shorter, `celebrate.py` prints it in the scrollback instead of squashing 48 rows into half, and says so in one line. If it is narrower than 125 columns the art is scaled down by area averaging, not by dropping every other character, so the picture still reads. If stdin is not a terminal it prints once and exits, and it never celebrates a failed build or blocks a pipeline.
-
-## The flow
-
-| Step | What it does | Leaves behind |
-| --- | --- | --- |
-| 1 | **Case file** — scope, source, occasion | What is being blessed, and why |
-| 2 | **Cleansing** — `bless.py`, read-only scan | Findings, each mapped to one action |
-| 3 | **Verse** — one of seven passages | A fortune slip, reproducible from the code |
-| 4 | **Talisman** — 125 × 48 ASCII art | The image people remember |
-| 5 | **Dedication** — prayer into work | Concrete next steps, issues, a PR comment |
-
-The verse is a hash of the content, so the same code always draws the same slip and a one-character change visibly changes the fortune. Random verses would make the whole thing theatre.
 
 ## Install
 
@@ -216,7 +216,17 @@ python3 skills/bless/scripts/celebrate.py . --message "任務完成"
 
 安裝：`./install.sh` 會自動裝進這台機器上找得到的 Claude Code、Cursor、Codex、Kimi Code、Manus；也可以單獨指定 `--claude`、`--cursor`、`--codex`、`--kimi`、`--manus`。技能本身就是一個資料夾，複製到任何讀 `SKILL.md` 的工具都能用。
 
+Windows 的話 `install.sh` 不能用，改用 PowerShell 把 `skills\bless` 整個資料夾複製到對應的技能目錄，再用 `py -3` 執行，指令在安裝章節。
+
 籤詩用內容雜湊決定，同一份程式碼永遠抽到同一支籤。祈福不取代測試，卡片最後一行永遠寫著「不構成任何保證」。
+
+## Contributing
+
+Issues and pull requests are both welcome, in English or Chinese. A pull request is ready when `python3 scripts/check.py` passes locally; CI runs the same script on every push.
+
+One thing is not editable: the talisman in `assets/blessing.txt` is an image, and any reflow breaks it. Everything else — rules, weights, passages — is explained under [Make it yours](#make-it-yours).
+
+If you disagree with a rule, open an issue and say which finding is a false positive. The false positives are documented on purpose, and the list is not closed.
 
 ## License
 
